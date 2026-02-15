@@ -1,0 +1,36 @@
+body {
+    font-family: Arial;
+    background: #222;
+    color: #fff;
+    text-align: center;
+}
+
+h2 {
+    margin-top: 20px;
+}
+
+.game-board {
+    display: grid;
+    grid-template-columns: repeat(4, 100px);
+    grid-gap: 10px;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+.card {
+    width: 100px;
+    height: 100px;
+    background: #444;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 40px;
+    border-radius: 10px;
+    user-select: none;
+}
+
+.card.flipped {
+    background: #fff;
+    color: #222;
+}
