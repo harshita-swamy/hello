@@ -8,40 +8,25 @@ let lockBoard = false;
 let moves = 0;
 let matchedPairs = 0;
 
-// Original emoji array
+// Emoji cards
 const cardsArray = ["🍎","🍌","🍒","🍇","🍉","🍍","🍎","🍌","🍒","🍇","🍉","🍍"];
-
-// ===== OPTIONAL: Flower images version =====
-// Uncomment below lines to use flower images instead of emoji
-/*
-const cardsArray = [
-    'assets/flower1.png','assets/flower2.png','assets/flower3.png',
-    'assets/flower4.png','assets/flower5.png','assets/flower6.png',
-    'assets/flower1.png','assets/flower2.png','assets/flower3.png',
-    'assets/flower4.png','assets/flower5.png','assets/flower6.png'
-];
-*/
 
 function shuffle(array) {
     return array.sort(() => Math.random() - 0.5);
 }
 
 function createBoard() {
-    const shuffled = shuffle(cardsArray);
+    const shuffled = shuffle([...cardsArray]);
+
     shuffled.forEach(symbol => {
         const card = document.createElement("div");
         card.classList.add("card");
 
-        // ===== ADDITION: For flower images =====
-        if(symbol.includes("assets/")) {  // if it's an image path
-            const img = document.createElement("img");
-            img.src = symbol;
-            card.appendChild(img);
-            card.dataset.src = symbol;
-        } else { // original emoji version
-            card.innerText = symbol;
-            card.dataset.symbol = symbol;
-        }
+        // Store symbol in dataset
+        card.dataset.symbol = symbol;
+
+        // Hide content initially
+        card.innerHTML = "";  
 
         card.addEventListener("click", flipCard);
         board.appendChild(card);
@@ -50,14 +35,15 @@ function createBoard() {
 
 function flipCard(e) {
     const card = e.currentTarget;
-    if(card === firstCard || lockBoard || card.classList.contains("flipped")) return;
 
+    if (card === firstCard || lockBoard || card.classList.contains("flipped"))
+        return;
+
+    // Show emoji when clicked
+    card.innerHTML = card.dataset.symbol;
     card.classList.add("flipped");
 
-    // ===== ADDITION: Show image only for flower version =====
-    // no need to set innerText for images, CSS handles display
-
-    if(!firstCard) {
+    if (!firstCard) {
         firstCard = card;
         return;
     }
@@ -71,25 +57,25 @@ function flipCard(e) {
 }
 
 function checkMatch() {
-    let isMatch;
-    if(firstCard.dataset.symbol && secondCard.dataset.symbol) {
-        isMatch = firstCard.dataset.symbol === secondCard.dataset.symbol;
-    } else {
-        isMatch = firstCard.dataset.src === secondCard.dataset.src;
-    }
+    const isMatch = firstCard.dataset.symbol === secondCard.dataset.symbol;
 
-    if(isMatch) {
+    if (isMatch) {
         firstCard = null;
         secondCard = null;
         lockBoard = false;
         matchedPairs++;
-        if(matchedPairs === cardsArray.length / 2) {
+
+        if (matchedPairs === cardsArray.length / 2) {
             message.innerText = `🎉 You won in ${moves} moves!`;
         }
+
     } else {
         setTimeout(() => {
+            firstCard.innerHTML = "";
+            secondCard.innerHTML = "";
             firstCard.classList.remove("flipped");
             secondCard.classList.remove("flipped");
+
             firstCard = null;
             secondCard = null;
             lockBoard = false;
