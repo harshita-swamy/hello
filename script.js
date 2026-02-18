@@ -2,13 +2,25 @@ const board = document.getElementById("gameBoard");
 const movesCounter = document.getElementById("moves");
 const message = document.getElementById("message");
 
-const cardsArray = ["🍎","🍌","🍒","🍇","🍉","🍍","🍎","🍌","🍒","🍇","🍉","🍍"];
-
 let firstCard = null;
 let secondCard = null;
 let lockBoard = false;
 let moves = 0;
 let matchedPairs = 0;
+
+// Original emoji array
+const cardsArray = ["🍎","🍌","🍒","🍇","🍉","🍍","🍎","🍌","🍒","🍇","🍉","🍍"];
+
+// ===== OPTIONAL: Flower images version =====
+// Uncomment below lines to use flower images instead of emoji
+/*
+const cardsArray = [
+    'assets/flower1.png','assets/flower2.png','assets/flower3.png',
+    'assets/flower4.png','assets/flower5.png','assets/flower6.png',
+    'assets/flower1.png','assets/flower2.png','assets/flower3.png',
+    'assets/flower4.png','assets/flower5.png','assets/flower6.png'
+];
+*/
 
 function shuffle(array) {
     return array.sort(() => Math.random() - 0.5);
@@ -19,20 +31,31 @@ function createBoard() {
     shuffled.forEach(symbol => {
         const card = document.createElement("div");
         card.classList.add("card");
-        card.innerText = "";
-        card.dataset.symbol = symbol;
+
+        // ===== ADDITION: For flower images =====
+        if(symbol.includes("assets/")) {  // if it's an image path
+            const img = document.createElement("img");
+            img.src = symbol;
+            card.appendChild(img);
+            card.dataset.src = symbol;
+        } else { // original emoji version
+            card.innerText = symbol;
+            card.dataset.symbol = symbol;
+        }
+
         card.addEventListener("click", flipCard);
         board.appendChild(card);
     });
 }
 
 function flipCard(e) {
-    const card = e.target;
-
+    const card = e.currentTarget;
     if(card === firstCard || lockBoard || card.classList.contains("flipped")) return;
 
     card.classList.add("flipped");
-    card.innerText = card.dataset.symbol;
+
+    // ===== ADDITION: Show image only for flower version =====
+    // no need to set innerText for images, CSS handles display
 
     if(!firstCard) {
         firstCard = card;
@@ -48,7 +71,14 @@ function flipCard(e) {
 }
 
 function checkMatch() {
-    if(firstCard.dataset.symbol === secondCard.dataset.symbol) {
+    let isMatch;
+    if(firstCard.dataset.symbol && secondCard.dataset.symbol) {
+        isMatch = firstCard.dataset.symbol === secondCard.dataset.symbol;
+    } else {
+        isMatch = firstCard.dataset.src === secondCard.dataset.src;
+    }
+
+    if(isMatch) {
         firstCard = null;
         secondCard = null;
         lockBoard = false;
@@ -59,9 +89,7 @@ function checkMatch() {
     } else {
         setTimeout(() => {
             firstCard.classList.remove("flipped");
-            firstCard.innerText = "";
             secondCard.classList.remove("flipped");
-            secondCard.innerText = "";
             firstCard = null;
             secondCard = null;
             lockBoard = false;
